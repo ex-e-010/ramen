@@ -1,0 +1,20 @@
+services:
+  app:
+    build: { context: ., dockerfile: Dockerfile }
+    volumes: [ "../..:/workspaces:cached" ]
+    command: sleep infinity
+    init: true   # reaps stopped processes, so a stopped caddy never lingers as a zombie
+    environment:
+      XDEBUG_MODE: "off"
+    network_mode: service:db
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: tastyigniter
+      MYSQL_USER: ti
+      MYSQL_PASSWORD: ti-local-only
+    volumes: [ "mysql-data:/var/lib/mysql" ]
+volumes:
+  mysql-data:
